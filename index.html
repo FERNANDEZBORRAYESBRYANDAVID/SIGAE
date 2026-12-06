@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIGAE · Sistema Integral de Gestión de Apoyos Estudiantiles</title>
+<style>
+:root{
+  --azul:#1B365D; --turq:#3EB1C8; --verde:#046A38; --carbon:#1D252D; --medio:#5B6770;
+  --claro:#C8C9C7; --hielo:#DDE5ED; --azulc:#B9D9EB; --crema:#F1E6B2; --blanco:#FFFFFF; --fondo:#F3F5F8;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,Helvetica,sans-serif;color:var(--carbon);background:var(--fondo);font-size:15px}
+body.contrast{--fondo:#FFFFFF;--hielo:#FFFFFF;--medio:#000000;--claro:#000000;--azulc:#CFE9F5}
+/* Encabezado */
+.top{background:var(--azul);color:#fff;display:flex;align-items:center;gap:16px;padding:8px 18px;min-height:64px}
+.logo-box{background:#fff;border-radius:6px;padding:4px 8px;display:flex;align-items:center}
+.logo-box img{height:44px;width:auto}
+.app-name{flex:1;font-size:17px;font-weight:700}
+.app-name small{display:block;font-weight:400;font-size:13px;opacity:.9}
+.who{text-align:right;line-height:1.25}
+.who small{display:block;font-size:12px;opacity:.85}
+.btn-out{background:transparent;color:#fff;border:1px solid #fff;border-radius:6px;padding:8px 12px;cursor:pointer;font:inherit}
+/* Estructura: a menú, b reglas, c facilidades, d ayuda, mensajes */
+.shell{display:grid;grid-template-columns:200px 1fr 220px;grid-template-areas:"menu main rules" "fac main help" "msg msg msg";grid-template-rows:auto 1fr auto;min-height:calc(100vh - 80px)}
+.area-tag{font-weight:700;color:var(--azul);margin-bottom:6px;font-size:13px}
+.menu{grid-area:menu;background:#fff;border-right:1px solid var(--claro);padding:10px}
+.menu a{display:block;padding:10px 12px;border-radius:6px;cursor:pointer;color:var(--carbon);margin-bottom:4px}
+.menu a:hover{background:var(--hielo)}
+.menu a.on{background:var(--azul);color:#fff;font-weight:700}
+.main{grid-area:main;padding:16px 22px;overflow:auto}
+.rules{grid-area:rules;background:#fff;border-left:1px solid var(--claro);padding:12px;font-size:13px}
+.rules ul{padding-left:18px;margin:4px 0}
+.facil{grid-area:fac;background:var(--hielo);padding:10px;font-size:13px;border-right:1px solid var(--claro)}
+.help{grid-area:help;background:var(--hielo);padding:12px;font-size:13px;border-left:1px solid var(--claro)}
+.msgs{grid-area:msg;display:flex;justify-content:space-between;gap:12px;padding:10px 16px;font-weight:600;background:var(--azulc);color:var(--carbon)}
+.msgs.ok{background:var(--verde);color:#fff}
+.msgs.err{background:var(--medio);color:#fff}
+.msgs.info{background:var(--azulc);color:var(--carbon)}
+.chip{display:inline-block;border:1px solid var(--azul);background:#fff;border-radius:12px;padding:3px 9px;margin:3px 2px;font-size:12px;cursor:pointer;color:var(--azul);font:inherit}
+/* Contenido */
+.crumb{font-size:13px;color:var(--medio)}
+h1{color:var(--azul);font-size:24px;margin:4px 0 12px}
+h3{color:var(--azul);margin:8px 0}
+.card{background:#fff;border:1px solid var(--claro);border-left:4px solid var(--turq);border-radius:8px;padding:14px;margin-bottom:12px}
+.btn{background:var(--azul);color:#fff;border:0;border-radius:6px;padding:10px 14px;font-weight:700;cursor:pointer;font:inherit}
+.btn.sec{background:#fff;color:var(--azul);border:1px solid var(--azul)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.wide{width:100%;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px;background:#fff}
+th,td{padding:8px;border-bottom:1px solid var(--claro);text-align:left;vertical-align:top}
+th{background:var(--hielo);color:var(--azul)}
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:12px;font-weight:700;margin:1px 0}
+.badge.ok{background:var(--verde);color:#fff}
+.badge.info{background:var(--azulc)}
+.badge.warn{background:var(--crema)}
+.badge.err{background:var(--medio);color:#fff}
+.tag{display:inline-block;background:var(--hielo);padding:2px 8px;border-radius:6px;font-size:12px;margin-left:4px}
+input,select,textarea{width:100%;padding:8px;border:1px solid var(--medio);border-radius:6px;font:inherit;margin:4px 0 10px;background:#fff;color:var(--carbon)}
+label{display:block;font-size:13px;font-weight:600}
+.chk{display:flex;gap:6px;align-items:center}
+.chk input{width:auto;margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.conv h3{margin:0 0 6px}
+.small{font-size:13px;color:var(--medio)}
+.warn{color:#7a5a00;font-weight:700}
+.bar-msg{padding:8px 12px;border-radius:6px;margin-bottom:10px;background:var(--crema)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:#fff;border:1px solid var(--claro);border-radius:8px;padding:12px;text-align:center}
+.kpi b{font-size:26px;color:var(--azul);display:block}
+.barra{height:14px;background:var(--azulc);border-radius:4px;margin:2px 0 8px}
+.barra i{display:block;height:100%;background:var(--azul);border-radius:4px}
+.chat{background:#fff;border:1px solid var(--claro);border-radius:6px;padding:8px;margin-top:8px}
+/* Acceso */
+.auth{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.auth-left{background:#fff;display:flex;align-items:center;justify-content:center;border-right:8px solid var(--azul)}
+.auth-left img{max-width:80%;height:auto}
+.auth-right{background:#F4F4F2;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-card{width:370px;border-left:1px solid var(--claro)}
+.auth-card h2{color:var(--azul);font-weight:400;margin-top:0}
+.link{color:var(--azul);text-decoration:underline;cursor:pointer;display:inline-block;margin-top:10px}
+.hint{font-size:12px;color:var(--medio)}
+.ok-line{background:var(--verde);color:#fff;padding:8px;border-radius:6px;margin:8px 0}
+.err-line{background:var(--medio);color:#fff;padding:8px;border-radius:6px;margin:8px 0}
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr;grid-template-areas:"menu" "main" "rules" "fac" "help" "msg"}
+  .menu{border-right:0;border-bottom:1px solid var(--claro)}
+  .grid2,.kpis,.filters,.two{grid-template-columns:1fr}
+  .auth{grid-template-columns:1fr}
+  .auth-left{min-height:200px;border-right:0;border-bottom:8px solid var(--azul)}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============ SIGAE · Página web ============
+   Flujo del estudiante, pantallas del personal (UI-09 a UI-23) y recuperación de contraseña (UI-02)
+   conectados a la API (api/server.js) y a la base MySQL (db/schema_sigae.sql). */
+
+const PROGRAMAS=['Bienestar estudiantil','Becas académicas'];
+const RESULTADOS=['BENEFICIADA','NO_BENEFICIADA','ELEGIBLE_SIN_APOYO','NO_ELEGIBLE','CANCELADA'];
+const INCID=['FALTANTE','INCORRECTO','NO_CORRESPONDIENTE','VENCIDO','ILEGIBLE'];
+const ROLE_LABEL={
+  ESTUDIANTE:'Estudiante solicitante',
+  RESPONSABLE_PROGRAMA:'Responsable del programa',
+  REVISOR:'Revisor',
+  INTEGRANTE_COMITE:'Integrante de comité',
+  RESPONSABLE_ADMINISTRATIVO:'Responsable administrativo',
+  COORDINADOR_INSTITUCIONAL:'Coordinador institucional',
+  ADMINISTRADOR:'Administrador del sistema'
+};
+const MENUS={
+  ESTUDIANTE:[['ui-03','Convocatorias'],['ui-04','Mi solicitud'],['ui-05','Documentos'],['ui-06','Seguimiento'],['ui-07','Resolución'],['ui-08','Comprobantes']],
+  RESPONSABLE_PROGRAMA:[['ui-09','Panel del programa'],['ui-11','Elegibilidad'],['ui-12','Asignaciones'],['ui-13','Resoluciones']],
+  REVISOR:[['ui-14','Expedientes asignados']],
+  INTEGRANTE_COMITE:[['ui-16','Evaluación'],['ui-17','Sesión de comité']],
+  RESPONSABLE_ADMINISTRATIVO:[['ui-18','Seguimiento de apoyos'],['ui-19','Comprobantes']],
+  COORDINADOR_INSTITUCIONAL:[['ui-20','Indicadores'],['ui-21','Auditoría']],
+  ADMINISTRADOR:[['ui-22','Cuentas y roles'],['ui-23','Parámetros']]
+};
+const S={
+  auth:'login', user:null, role:null, route:null, msg:null, chat:false,
+  loginErr:'', okLogin:'', fails:0, lastMail:'', recSent:false, recMail:'', recMsg:'', recErr:'', recToken:null,
+  params:{sesion:30,intentos:5,mb:5,formatos:'PDF'},
+  est:{}, convs:[], sols:[], docs:[], incid:[], apoyos:[], comps:[], entregas:[],
+  convSel:null, f03:{prog:'Todos',tipo:'Todos',est:'Todos'}, draft:null, curSol:null,
+  editId:null, staffProgs:[], staffConvs:[], staffErr:'', st:{},
+  revSol:null, evalSol:null, comiteSol:null, asigSol:null, resolSol:null, cuentaSel:null, auditF:'Todas'
+};
+
+/* ============ UTILIDADES ============ */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=iso=>{if(!iso)return '—';const p=String(iso).slice(0,10).split('-');return p.length===3?`${p[2]}/${p[1]}/${p[0]}`:iso;};
+const money=n=>'$'+Number(n||0).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2});
+const opts=(list,sel)=>list.map(v=>`<option ${v===sel?'selected':''}>${esc(v)}</option>`).join('');
+const lines=id=>$(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
+const endOf=d=>new Date(d+'T23:59:59');
+const convOf=id=>S.convs.find(c=>c.id===id);
+const solOf=id=>S.sols.find(s=>s.id===id);
+const curSol=()=>solOf(S.curSol);
+const lastEnt=cid=>S.entregas.filter(e=>e.comp===cid).slice(-1)[0];
+function inWindow(c){const t=Date.now();return t>=new Date(c.apertura+'T00:00:00').getTime()&&t<=endOf(c.cierre).getTime();}
+function convEstado(c){
+  if(c.estado==='BORRADOR')return 'BORRADOR';
+  if(Date.now()<new Date(c.apertura+'T00:00:00').getTime())return 'PROGRAMADA';
+  return inWindow(c)?'ABIERTA':'CERRADA';
+}
+const ESTADO_CLASS={ABIERTA:'ok',PUBLICADA:'ok',PROGRAMADA:'info',BORRADOR:'info',CERRADA:'err',ENVIADA:'info',EN_REVISION:'info',CON_INCIDENCIAS:'warn',EN_EVALUACION:'info',BENEFICIADA:'ok',NO_BENEFICIADA:'err',NO_ELEGIBLE:'err',ELEGIBLE_SIN_APOYO:'warn',CANCELADA:'err',VALIDADA:'ok',VALIDADO:'ok',NO_VALIDADO:'err',ENTREGADO_EN_REVISION:'info',ENTREGADO:'info',OBSERVADO:'warn',PENDIENTE:'info',VENCIDO:'err',ASIGNADA:'info',CONCLUIDA:'ok',REASIGNADA:'warn',ACTIVO:'ok',INACTIVO:'err',ACEPTA:'ok',NO_ACEPTA:'err',Aceptado:'ok',Rechazado:'err'};
+const badge=e=>`<span class="badge ${ESTADO_CLASS[e]||'info'}">${esc(e)}</span>`;
+const noSol='<div class="card"><p>No tienes una solicitud activa. Regístrala en "Mi solicitud".</p></div>';
+function notify(t,k){S.msg={t,k};}
+const ok=t=>{notify(t,'ok');render();};
+const err=t=>{notify(t,'err');render();};
+const info=t=>{notify(t,'info');render();};
+function leerPDF(file){
+  if(!file)return 'Selecciona un archivo.';
+  if(!/\.pdf$/i.test(file.name))return 'Formato no permitido. Solo se aceptan archivos PDF.';
+  if(file.size>S.params.mb*1024*1024)return `El archivo supera ${S.params.mb} MB.`;
+  return null;
+}
+
+/* ============ PANTALLAS (UI-03 a UI-23) ============ */
+const SCREENS={};
+
+SCREENS['ui-03']={t:'Catálogo de convocatorias vigentes',
+  rules:['Los borradores no se muestran.','Solo puedes postularte a convocatorias abiertas.'],
+  help:'Filtra por programa, tipo de apoyo y estado. Usa "Ver detalle" para revisar requisitos y criterios antes de postularte.',
+  html(){
+    const f=S.f03;
+    const list=S.convs.filter(c=>c.estado==='PUBLICADA').filter(c=>(f.prog==='Todos'||c.programa===f.prog)&&(f.tipo==='Todos'||c.tipo===f.tipo)&&(f.est==='Todos'||convEstado(c)===f.est));
+    const sel=S.convSel?convOf(S.convSel):null;
+    return `<div class="filters">
+      <label>Programa<select id="f-prog" onchange="filt03()">${opts(['Todos',...PROGRAMAS],f.prog)}</select></label>
+      <label>Tipo de apoyo<select id="f-tipo" onchange="filt03()">${opts(['Todos','Económico','Especie','Mixto'],f.tipo)}</select></label>
+      <label>Estado<select id="f-est" onchange="filt03()">${opts(['Todos','ABIERTA','CERRADA'],f.est)}</select></label>
+    </div>
+    <div class="grid2">
+      <div>${list.map(c=>`<div class="card conv"><h3>${esc(c.nombre)}</h3>${badge(convEstado(c))}<span class="tag">${esc(c.tipo)}</span>
+        <div class="small">${fmt(c.apertura)} – ${fmt(c.cierre)}</div>
+        <div class="row" style="margin-top:8px"><button class="btn sec" onclick="verConv(${c.id})">Ver detalle</button>
+        <button class="btn" ${convEstado(c)!=='ABIERTA'?'disabled':''} onclick="postular(${c.id})">Postularme</button></div></div>`).join('')||'<p>No hay convocatorias con esos filtros.</p>'}</div>
+      <div class="card">${sel?detalleConv(sel):'<p>Selecciona "Ver detalle" en una convocatoria para ver sus requisitos.</p>'}</div>
+    </div>`;
+  }};
+function detalleConv(c){
+  return `<h3>Detalle: ${esc(c.nombre)}</h3>
+  <p class="small">${esc(c.objetivo)}</p>
+  <b>Requisitos</b><ul>${c.requisitos.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+  <b>Documentos obligatorios</b><ul>${c.docs.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>
+  <b>Criterios de evaluación</b><table><tr><th>Criterio</th><th>Ponderación</th></tr>${c.criterios.map(k=>`<tr><td>${esc(k.n)}</td><td>${k.p} %</td></tr>`).join('')}</table>`;
+}
+function filt03(){S.f03={prog:$('f-prog').value,tipo:$('f-tipo').value,est:$('f-est').value};render();}
+function verConv(id){S.convSel=id;render();}
+function postular(id){S.convSel=id;S.draft=null;S.route='ui-04';S.msg=null;render();}
+
+SCREENS['ui-04']={t:'Registro y envío de solicitud',
+  rules:['Una solicitud por convocatoria.','Tu estatus académico debe ser ACTIVO.','Solo se acepta el envío antes de la fecha de cierre.'],
+  help:'Revisa tu perfil académico, elige la convocatoria, completa los datos del hogar y el motivo, y declara que la información es verdadera. Puedes guardar borrador y enviar después.',
+  html(){
+    const e=S.est||{};
+    const abiertas=S.convs.filter(c=>convEstado(c)==='ABIERTA');
+    const base=S.draft||{};
+    const convId=base.conv||S.convSel||(abiertas[0]&&abiertas[0].id)||'';
+    const sol=S.sols.find(x=>x.conv===Number(convId));
+    const dat=(sol&&sol.datos)||{};
+    const d={decl:!!base.decl,
+      integrantes:base.integrantes!==undefined?base.integrantes:(dat.integrantes_hogar??''),
+      ingreso:base.ingreso!==undefined?base.ingreso:(dat.ingreso_mensual_familiar??''),
+      motivo:base.motivo!==undefined?base.motivo:(dat.motivo??'')};
+    return `<div class="grid2">
+      <div class="card"><h3>Perfil académico</h3><table>
+        ${[['Matrícula',e.matricula],['Carrera',e.programa],['Semestre',e.semestre],['Promedio',e.promedio],['Estatus',e.estatus]].map(([a,b])=>`<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('')}
+      </table></div>
+      <div class="card"><h3>Datos complementarios</h3>
+        <label>Convocatoria<select id="r-conv">${abiertas.map(c=>`<option value="${c.id}" ${c.id==convId?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select></label>
+        <div class="grid2" style="gap:10px">
+          <label>Integrantes del hogar<input id="r-int" type="number" min="1" max="30" step="1" value="${esc(d.integrantes)}"></label>
+          <label>Ingreso mensual familiar<input id="r-ing" type="number" min="0" step="0.01" value="${esc(d.ingreso)}"></label>
+        </div>
+        <label>Motivo de la solicitud<textarea id="r-motivo" maxlength="500" rows="3">${esc(d.motivo)}</textarea></label>
+        <label class="chk"><input type="checkbox" id="r-decl" ${d.decl?'checked':''}> Declaro que la información es verdadera</label>
+        <div class="row" style="margin-top:10px"><button class="btn sec" onclick="guardarBorrador()">Guardar borrador</button><button class="btn" onclick="enviarSolicitud()">Enviar solicitud</button></div>
+      </div></div>`;
+  }};
+function leerDraft(){
+  S.draft={conv:Number($('r-conv').value),decl:$('r-decl').checked,
+    integrantes:$('r-int').value,ingreso:$('r-ing').value,motivo:$('r-motivo').value};
+}
+// Valida los datos complementarios antes de enviarlos a la base (la base y la API también los validan).
+function validarDatos(){
+  const n=Number(S.draft.integrantes);
+  if(S.draft.integrantes===''||!Number.isInteger(n)||n<1||n>30)return 'Indica de 1 a 30 integrantes del hogar.';
+  if(S.draft.ingreso===''||Number(S.draft.ingreso)<0)return 'Indica el ingreso mensual familiar.';
+  if(!S.draft.motivo.trim())return 'Escribe el motivo de la solicitud.';
+  return null;
+}
+// Busca la solicitud del estudiante para la convocatoria; si no existe, la crea en BORRADOR.
+async function asegurarBorrador(idConv){
+  let s=S.sols.find(x=>x.conv===idConv);
+  if(s) return s;
+  const d=await api('POST','/api/solicitudes',{id_convocatoria:idConv});
+  await cargarEstado();
+  return S.sols.find(x=>x.id===d.id);
+}
+async function guardarDatos(idSol){
+  await api('POST',`/api/solicitudes/${idSol}/datos`,{integrantes:S.draft.integrantes,ingreso:S.draft.ingreso,motivo:S.draft.motivo});
+}
+async function guardarBorrador(){
+  leerDraft();
+  const c=convOf(S.draft.conv);
+  if(!c)return err('No hay convocatorias abiertas para registrar la solicitud.');
+  const previa=S.sols.find(x=>x.conv===c.id);
+  if(previa&&previa.estado!=='BORRADOR')return err('Ya cuentas con una solicitud registrada para esta convocatoria.');
+  const problema=validarDatos(); if(problema)return err(problema);
+  try{
+    const s=await asegurarBorrador(c.id);
+    await guardarDatos(s.dbId);
+    await cargarEstado();
+    S.curSol=s.id;
+    ok('Solicitud registrada en borrador.');
+  }catch(e){err(e.message);}
+}
+async function enviarSolicitud(){
+  leerDraft();
+  const c=convOf(S.draft.conv);
+  if(!c)return err('Selecciona una convocatoria abierta.');
+  if(!S.draft.decl)return err('Debes declarar que la información es verdadera.');
+  if(!inWindow(c))return err('La convocatoria no está abierta. Solo se aceptan solicitudes antes de la fecha de cierre.');
+  const previa=S.sols.find(x=>x.conv===c.id);
+  if(previa&&previa.estado!=='BORRADOR')return err('Ya cuentas con una solicitud registrada para esta convocatoria.');
+  const problema=validarDatos(); if(problema)return err(problema);
+  try{
+    const s=await asegurarBorrador(c.id);
+    await guardarDatos(s.dbId);
+    const d=await api('POST',`/api/solicitudes/${s.dbId}/enviar`);
+    await cargarEstado();
+    S.curSol=String(s.dbId);
+    ok(`Solicitud enviada correctamente con folio ${d.folio}.`);
+  }catch(e){err(e.message);}
+}
+
+SCREENS['ui-05']={t:'Carga y sustitución de documentos',
+  rules:['Solo una sustitución por documento.','La carga se bloquea cuando la solicitud está en revisión.'],
+  help:'Se pide el archivo PDF del documento requerido (máx. 5 MB).',
+  html(){
+    const s=curSol(); if(!s)return noSol;
+    const c=convOf(s.conv);
+    const reqs=c.docs.map(x=>x.split(' (')[0]);
+    const editable=['BORRADOR','ENVIADA','CON_INCIDENCIAS'].includes(s.estado);
+    const docs=S.docs.filter(d=>d.sol===s.id);
+    return `<div class="card"><p>Solicitud <b>${esc(s.folio||s.id)}</b> · Estado: ${badge(s.estado)}</p>
+      <table><tr><th>Documento</th><th>Archivo</th><th>Versión</th><th>Fecha de carga</th><th>Vigente</th><th>Acción</th></tr>
+      ${reqs.map(r=>{const v=docs.find(d=>d.req===r&&d.vigente);const max=Math.max(0,...docs.filter(d=>d.req===r).map(d=>d.version));
+        const acc=!v?'Cargar':(v.version>=2?'Sin intentos':'Sustituir');
+        return `<tr><td>${esc(r)}</td><td>${v?esc(v.archivo):'—'}</td><td>${v?`${v.version} de 2`:'—'}</td><td>${v?fmt(v.fecha):'—'}</td><td>${v?'Sí':'Pendiente'}</td><td>${acc}</td></tr>`;}).join('')}
+      </table></div>
+      <div class="card"><h3>Cargar archivo</h3>
+      ${editable?'':'<div class="bar-msg">No es posible modificar documentos porque la solicitud está en revisión.</div>'}
+      <div class="two"><label>Documento requerido<select id="d-req">${opts(reqs,reqs[0])}</select></label>
+      <label>Archivo (PDF, máx. ${S.params.mb} MB)<input id="d-file" type="file" accept=".pdf" ${editable?'':'disabled'}></label></div>
+      <button class="btn" ${editable?'':'disabled'} onclick="cargarDoc()">Cargar documento</button>
+      <p class="small">El archivo se guarda en el servidor y queda registrado en la base de datos.</p></div>`;
+  }};
+async function cargarDoc(){
+  const s=curSol();
+  if(!s)return err('No tienes una solicitud activa.');
+  if(!['BORRADOR','ENVIADA','CON_INCIDENCIAS'].includes(s.estado))return err('No es posible modificar documentos porque la solicitud está en revisión.');
+  const req=$('d-req').value, f=$('d-file').files[0];
+  const problema=leerPDF(f); if(problema)return err(problema);
+  try{
+    const fd=new FormData(); fd.append('tipo_documento',req); fd.append('archivo',f);
+    const d=await api('POST',`/api/solicitudes/${s.dbId}/documentos`,fd);
+    await cargarEstado();
+    ok(d.version>1?`Documento sustituido (versión ${d.version} de 2).`:'Documento cargado correctamente.');
+  }catch(e){err(e.message);}
+}
+
+SCREENS['ui-06']={t:'Seguimiento de solicitud e incidencias',
+  rules:['El estado refleja el último registro de la bitácora.'],
+  help:'Aquí ves en qué etapa está tu solicitud y si un revisor marcó alguna incidencia en tus documentos.',
+  html(){
+    const s=curSol(); if(!s)return noSol;
+    const pasos=[['Borrador','BORRADOR'],['Enviada','ENVIADA'],['En revisión','EN_REVISION'],['En evaluación','EN_EVALUACION'],['Resuelta','FIN']];
+    const idx=s.estado==='BORRADOR'?0:s.estado==='ENVIADA'?1:(s.estado==='EN_REVISION'||s.estado==='CON_INCIDENCIAS')?2:s.estado==='EN_EVALUACION'?3:4;
+    const inc=S.incid.filter(i=>i.sol===s.id);
+    return `<div class="card"><p>Folio: <b>${esc(s.folio||'Sin folio (borrador)')}</b> · ${badge(s.estado)}</p>
+      <ol>${pasos.map((p,i)=>`<li style="margin:6px 0;${i<=idx?'font-weight:700;color:#046A38':'color:#5B6770'}">${i<=idx?'✓ ':''}${p[0]}</li>`).join('')}</ol></div>
+      <h3>Incidencias</h3>
+      ${inc.length?`<table><tr><th>Tipo</th><th>Motivo</th><th>Fecha</th></tr>${inc.map(i=>`<tr><td>${esc(i.tipo)}</td><td>${esc(i.motivo)}</td><td>${fmt(i.fecha)}</td></tr>`).join('')}</table>`:'<p>No tienes incidencias registradas.</p>'}`;
+  }};
+
+SCREENS['ui-07']={t:'Consulta de resolución y aceptación o rechazo de apoyo',
+  rules:['La pantalla oculta puntajes y comentarios internos.','Si no respondes en plazo, el apoyo se descarta sin reasignación.'],
+  help:'Revisa el resultado y responde dentro del plazo.',
+  html(){
+    const s=curSol(); if(!s)return noSol;
+    if(!s.resol)return `<div class="card"><p>Tu solicitud aún no tiene resolución. Estado actual: ${badge(s.estado)}</p></div>`;
+    const r=s.resol; const ap=S.apoyos.find(a=>a.sol===s.id);
+    let acc='';
+    if(r.resultado==='BENEFICIADA'&&!r.decision){
+      const vencido=r.limite&&new Date()>endOf(r.limite);
+      acc=vencido?'<p class="warn">El plazo para aceptar el apoyo ha vencido.</p>':
+        `<label>Motivo (solo si rechazas)<textarea id="rz-motivo" rows="2"></textarea></label>
+         <div class="row"><button class="btn" onclick="responder('ACEPTA')">Aceptar apoyo</button><button class="btn sec" onclick="responder('RECHAZA')">Rechazar apoyo</button></div>`;
+    } else if(r.decision){
+      acc=`<p>Respuesta registrada: <b>${r.decision==='ACEPTA'?'Aceptado':'Rechazado'}</b> el ${fmt(r.fechaResp)}.</p>`;
+    }
+    return `<div class="card"><p>Resultado: ${badge(r.resultado)}</p>
+      <p>Justificación: ${esc(r.justificacion)}</p>
+      ${ap?`<p>Apoyo: ${esc(ap.tipo)} · ${money(ap.monto)} · ${esc(ap.desc)}</p>`:''}
+      <p>Fecha límite para responder: ${fmt(r.limite)}</p>${acc}</div>`;
+  }};
+async function responder(dec){
+  const s=curSol(); const r=s&&s.resol;
+  if(!r)return err('No hay resolución para responder.');
+  const motivo=($('rz-motivo')||{value:''}).value;
+  try{
+    await api('POST',`/api/resoluciones/${r.id}/respuesta`,{decision:dec,motivo});
+    await cargarEstado();
+    ok(dec==='ACEPTA'?'Apoyo aceptado.':'Apoyo rechazado. El recurso no será reasignado.');
+  }catch(e){err(e.message);}
+}
+
+function addDays(iso,n){const d=new Date(iso+'T00:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+
+SCREENS['ui-08']={t:'Entrega de comprobantes de apoyo',
+  rules:['Solo se habilita con un apoyo aceptado.','Entregas fuera de plazo quedan sujetas a revisión.'],
+  help:'Sube la evidencia de cada comprobante antes de su fecha límite.',
+  html(){
+    const s=curSol(); if(!s)return noSol;
+    const comps=S.comps.filter(c=>c.sol===s.id);
+    if(!comps.length)return '<div class="card"><p>Aún no hay comprobantes requeridos para tu apoyo. Aparecerán aquí cuando el apoyo haya sido aceptado y registrado.</p></div>';
+    return `<div class="card"><table><tr><th>Comprobante</th><th>Fecha límite</th><th>Estado</th><th>Entregar</th></tr>
+    ${comps.map(c=>{const ent=lastEnt(c.id);const puede=!ent||ent.estado==='NO_VALIDADO';
+      const accion=puede?`<input type="file" id="ent-${c.id}" accept=".pdf"><button class="btn sec" onclick="entregar(${c.id})">${ent?'Volver a entregar':'Entregar'}</button>`:esc(ent.archivo);
+      const nota=ent?`<br><small>Entregado: ${fmt(ent.fecha)}</small>`:'';
+      const desc=c.descripcion?`<br><small>${esc(c.descripcion)}</small>`:'';
+      return `<tr><td>${esc(c.nombre)}${desc}</td><td>${fmt(c.limite)}</td><td>${badge(estadoComp(c))}</td><td>${accion}${nota}</td></tr>`;}).join('')}
+    </table></div>`;
+  }};
+function estadoComp(c){
+  const ent=lastEnt(c.id);
+  if(!ent) return c.vencido?'VENCIDO':'PENDIENTE';
+  if(ent.estado==='ENTREGADO_EN_REVISION') return 'ENTREGADO';
+  if(ent.estado==='VALIDADO') return 'VALIDADO';
+  return 'OBSERVADO';
+}
+async function entregar(cid){
+  const input=$('ent-'+cid); const f=(input&&input.files||[])[0];
+  const problema=leerPDF(f); if(problema)return err(problema);
+  try{
+    const fd=new FormData(); fd.append('archivo',f);
+    const d=await api('POST',`/api/comprobantes/${cid}/entrega`,fd);
+    await cargarEstado();
+    ok(d.tarde?'Entrega fuera de plazo. Queda sujeta a revisión administrativa.':'Comprobante entregado para validación administrativa.');
+  }catch(e){err(e.message);}
+}
+
+/* ============ PERSONAL: UI-09 a UI-23 (datos desde la API y MySQL) ============ */
+const STAFF_LIVE={'ui-09':true,'ui-10':true,'ui-11':true,'ui-12':true,'ui-13':true,'ui-14':true,'ui-15':true,'ui-16':true,'ui-17':true,'ui-18':true,'ui-19':true,'ui-20':true,'ui-21':true,'ui-22':true,'ui-23':true};
+const ROLES_PERSONAL=['RESPONSABLE_PROGRAMA','REVISOR','INTEGRANTE_COMITE','RESPONSABLE_ADMINISTRATIVO','COORDINADOR_INSTITUCIONAL','ADMINISTRADOR'];
+const TIPOS_APOYO=['Económico','Especie','Mixto'];
+// Muestra un error de validación en la barra de mensajes sin redibujar la pantalla (no se pierde lo escrito).
+function avisoLocal(t){
+  notify(t,'err');
+  const f=document.querySelector('footer.msgs');
+  if(f){ f.className='msgs err'; f.innerHTML=`<span>Mensajes: ✕ Error: ${esc(t)}</span><span></span>`; }
+}
+const respuestaTxt=dec=>dec==='ACEPTA'?'Aceptado':dec==='RECHAZA'?'Rechazado':'Pendiente';
+const solPorId=id=>(S.st.sols||[]).find(s=>String(s.id)===String(id))||null;
+
+// Carga los datos de la pantalla actual desde la API.
+async function cargarStaff(){ const d=await api('GET','/api/staff/convocatorias'); S.staffProgs=d.programas; S.staffConvs=d.convs; S.staffErr=''; }
+async function cargarSols(){ S.st.sols=(await api('GET','/api/staff/solicitudes')).solicitudes; }
+async function cargarRuta(id){ const scr=SCREENS[id]; if(scr&&scr.load) await scr.load(); }
+async function recargar(){ await cargarRuta(S.route); }
+// Ejecuta una acción en la base, recarga la pantalla y muestra el resultado.
+async function accion(fn,okMsg){ try{ await fn(); await recargar(); ok(okMsg); }catch(e){ err(e.message); } }
+// Descarga un archivo protegido por sesión (el token va en la cabecera).
+function descargar(url,nombre){
+  const t=localStorage.getItem('sigae_token');
+  return fetch(url,{headers:{Authorization:'Bearer '+t}}).then(async r=>{
+    if(!r.ok){ let m='No se pudo descargar el archivo.'; try{ m=(await r.json()).error||m; }catch(_){} throw new Error(m); }
+    return r.blob();
+  }).then(b=>{ const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download=nombre||'archivo.pdf'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),1000); })
+    .catch(e=>err(e.message));
+}
+
+/* ---------- UI-09 y UI-10: convocatorias del programa ---------- */
+SCREENS['ui-09']={t:'Panel de convocatorias del programa', load:cargarStaff,
+  rules:['Solo puedes operar sobre programas donde estás asignado.','Una convocatoria con solicitudes no se edita.','Las convocatorias publicadas no se modifican.'],
+  help:'Crea una convocatoria nueva o edita un borrador. Las publicadas no se pueden modificar.',
+  html(){
+    const progs=(S.staffProgs||[]).map(p=>p.nombre);
+    const filas=(S.staffConvs||[]).map(c=>`<tr><td>${esc(c.nombre)}</td><td>${esc(c.programa)}</td><td>${badge(c.estado)}</td><td>${fmt(c.cierre)}</td><td>${c.solicitudes}</td><td><button class="btn sec" onclick="editarConv(${c.id})">${c.estado==='BORRADOR'?'Editar':'Ver'}</button></td></tr>`).join('');
+    return `<div class="row" style="justify-content:space-between"><span class="small">Programas a tu cargo: ${progs.map(esc).join(', ')||'ninguno'}</span>
+      <button class="btn" onclick="editarConv(0)">+ Nueva convocatoria</button></div>
+      <table style="margin-top:10px"><tr><th>Convocatoria</th><th>Programa</th><th>Estado</th><th>Cierre</th><th>Solicitudes</th><th></th></tr>
+      ${filas||'<tr><td colspan="6">Aún no hay convocatorias.</td></tr>'}</table>`;
+  }};
+function editarConv(id){S.editId=id||null;go('ui-10');}
+SCREENS['ui-10']={t:'Registro y edición de convocatoria', load:cargarStaff,
+  rules:['Apertura antes que cierre; resultados no antes de la apertura.','Para publicar, las ponderaciones deben sumar 100 %.','Con solicitudes registradas no se edita.'],
+  help:'Define requisitos, documentos y criterios. Un criterio por línea: Nombre | ponderación | mínimo | máximo.',
+  html(){
+    const progs=S.staffProgs||[];
+    const c=S.editId?(S.staffConvs||[]).find(x=>x.id===S.editId):null;
+    const v=c||{nombre:'',programa_id:progs[0]&&progs[0].id_programa,objetivo:'',poblacion:'',apertura:'',cierre:'',resultados:'',cupo:'',presupuesto:0,requisitos:[],docs:[],criterios:[]};
+    const bloqueada=!!c&&c.estado!=='BORRADOR';
+    const dis=bloqueada?'disabled':'';
+    return `${bloqueada?'<div class="bar-msg">Esta convocatoria ya está publicada: no se puede modificar.</div>':''}
+    <div class="card">
+      <div class="two"><label>Nombre<input id="c-nombre" value="${esc(v.nombre)}" ${dis}></label><label>Programa<select id="c-prog" ${dis}>${progs.map(p=>`<option value="${p.id_programa}" ${p.id_programa==v.programa_id?'selected':''}>${esc(p.nombre)}</option>`).join('')}</select></label></div>
+      <label>Objetivo<textarea id="c-obj" rows="2" ${dis}>${esc(v.objetivo)}</textarea></label>
+      <label>Población objetivo<input id="c-pob" value="${esc(v.poblacion)}" ${dis}></label>
+      <div class="two"><label>Cupo<input id="c-cupo" type="number" min="0" value="${esc(v.cupo)}" ${dis}></label><label>Presupuesto (MXN)<input id="c-pres" type="number" min="0" value="${esc(v.presupuesto)}" ${dis}></label></div>
+      <div class="two"><label>Apertura<input id="c-ap" type="date" value="${esc(v.apertura)}" ${dis}></label><label>Cierre<input id="c-ci" type="date" value="${esc(v.cierre)}" ${dis}></label></div>
+      <label>Resultados<input id="c-res" type="date" value="${esc(v.resultados)}" ${dis}></label>
+      <label>Requisitos (uno por línea)<textarea id="c-req" rows="3" ${dis}>${esc((v.requisitos||[]).join('\n'))}</textarea></label>
+      <label>Documentos exigidos (uno por línea)<textarea id="c-docs" rows="3" ${dis}>${esc((v.docs||[]).join('\n'))}</textarea></label>
+      <label>Criterios: Nombre | ponderación % | mínimo | máximo<textarea id="c-crit" rows="3" ${dis}>${esc((v.criterios||[]).map(k=>`${k.n} | ${k.p} | ${k.min} | ${k.max}`).join('\n'))}</textarea></label>
+      <div class="row"><button class="btn sec" ${dis} onclick="guardarConv(false)">Guardar borrador</button><button class="btn" ${dis} onclick="guardarConv(true)">Publicar convocatoria</button></div>
+    </div>`;
+  }};
+async function guardarConv(pub){
+  const v=id=>$(id).value.trim();
+  const lineas=id=>v(id).split('\n').map(x=>x.trim()).filter(Boolean);
+  const body={
+    id_programa:Number($('c-prog').value), nombre:v('c-nombre'), objetivo:v('c-obj'), poblacion:v('c-pob'),
+    cupo:v('c-cupo'), presupuesto:Number(v('c-pres'))||0,
+    apertura:v('c-ap'), cierre:v('c-ci'), resultados:v('c-res'),
+    requisitos:lineas('c-req'), docs:lineas('c-docs'),
+    criterios:lineas('c-crit').map(l=>{const p=l.split('|').map(x=>x.trim());return {nombre:p[0]||'',p:Number(p[1]),min:Number(p[2]),max:Number(p[3])};}),
+    publicar:!!pub
+  };
+  if(!body.nombre)return avisoLocal('El nombre de la convocatoria es obligatorio.');
+  try{
+    if(S.editId) await api('PUT',`/api/staff/convocatorias/${S.editId}`,body);
+    else await api('POST','/api/staff/convocatorias',body);
+    S.editId=null;
+    await cargarStaff();
+    S.route='ui-09';
+    ok(pub?'Convocatoria publicada correctamente.':'Convocatoria guardada en borrador.');
+  }catch(e){avisoLocal(e.message);}
+}
+
+/* ---------- UI-11: completitud y elegibilidad ---------- */
+SCREENS['ui-11']={t:'Verificación de completitud y elegibilidad', load:cargarSols,
+  rules:['Completitud y elegibilidad se marcan por separado.','Solo expedientes completos y elegibles avanzan a evaluación.','Solo se verifica cuando la revisión documental ya está en curso.'],
+  help:'Marca si el expediente está completo y si el estudiante es elegible. Si no es elegible, registra la resolución de no elegibilidad en UI-13 con su motivo.',
+  html(){
+    const rows=(S.st.sols||[]).filter(s=>['ENVIADA','CON_INCIDENCIAS','EN_REVISION','EN_EVALUACION'].includes(s.estado));
+    if(!rows.length)return '<div class="card"><p>No hay solicitudes en verificación.</p></div>';
+    return `<table><tr><th>Folio</th><th>Estudiante</th><th>Convocatoria</th><th>Estado</th><th>Completo</th><th>Elegible</th><th></th></tr>
+    ${rows.map(s=>{const edita=s.estado==='EN_REVISION';const dis=edita?'':'disabled';return `<tr><td>${esc(s.folio)}</td><td>${esc(s.estudiante)}</td><td>${esc(s.convocatoria)}</td><td>${badge(s.estado)}</td>
+      <td><input type="checkbox" id="v-c-${s.id}" ${s.exp?'checked':''} ${dis} style="width:auto"></td>
+      <td><input type="checkbox" id="v-e-${s.id}" ${s.elig?'checked':''} ${dis} style="width:auto"></td>
+      <td><button class="btn sec" ${dis} onclick="verificar(${s.id})">Guardar</button> <button class="btn" ${dis} onclick="pasarEvaluacion(${s.id})">Pasar a evaluación</button></td></tr>`;}).join('')}</table>
+    <p class="small">Las solicitudes que ya están en evaluación no se modifican desde esta pantalla.</p>`;
+  }};
+function verificar(id){
+  accion(()=>api('POST',`/api/staff/solicitudes/${id}/elegibilidad`,{expediente_completo:$('v-c-'+id).checked, es_elegible:$('v-e-'+id).checked}),'Verificación guardada.');
+}
+function pasarEvaluacion(id){
+  accion(async()=>{
+    await api('POST',`/api/staff/solicitudes/${id}/elegibilidad`,{expediente_completo:$('v-c-'+id).checked, es_elegible:$('v-e-'+id).checked});
+    await api('POST',`/api/staff/solicitudes/${id}/evaluacion`);
+  },'Solicitud enviada a evaluación.');
+}
+
+/* ---------- UI-12: asignación de revisores y evaluadores ---------- */
+SCREENS['ui-12']={t:'Asignación de revisores y evaluadores',
+  load:async()=>{ await cargarSols(); S.st.evals=(await api('GET','/api/staff/evaluadores')).evaluadores; },
+  rules:['El evaluador no puede ser el solicitante.','No se asigna dos veces a la misma persona en una solicitud.','Revisión documental: revisores. Evaluación: integrantes de comité.'],
+  help:'Elige la solicitud y el evaluador. El tipo de asignación depende de la etapa de la solicitud.',
+  html(){
+    const sols=(S.st.sols||[]).filter(s=>['ENVIADA','CON_INCIDENCIAS','EN_EVALUACION'].includes(s.estado));
+    const sel=solPorId(S.asigSol)||sols[0]||null;
+    const tipo=sel?(sel.estado==='EN_EVALUACION'?'EVALUACION_COMITE':'REVISION_DOCUMENTAL'):null;
+    const rolReq=tipo==='EVALUACION_COMITE'?'INTEGRANTE_COMITE':'REVISOR';
+    const evals=(S.st.evals||[]).filter(e=>e.roles.includes(rolReq));
+    const filas=(S.st.sols||[]).flatMap(s=>s.asignaciones.map(a=>({...a,folio:s.folio})));
+    return `<div class="card"><div class="two">
+      <label>Solicitud<select id="a-sol" onchange="S.asigSol=this.value;render()">${sols.map(s=>`<option value="${s.id}" ${sel&&s.id===sel.id?'selected':''}>${esc(s.folio)} · ${esc(s.estudiante)} · ${esc(s.estado)}</option>`).join('')}</select></label>
+      <label>Evaluador${tipo?` (${tipo==='EVALUACION_COMITE'?'integrante de comité':'revisor'})`:''}<select id="a-ev">${evals.map(e=>`<option value="${e.id}">${esc(e.nombre)}</option>`).join('')}</select></label></div>
+      ${tipo?`<p class="small">Tipo de asignación: ${tipo==='REVISION_DOCUMENTAL'?'Revisión documental':'Evaluación de comité'}.</p>`:''}
+      <button class="btn" ${sols.length&&evals.length?'':'disabled'} onclick="asignar()">Asignar evaluador</button></div>
+      <table><tr><th>Folio</th><th>Evaluador</th><th>Tipo</th><th>Estado</th><th>Conflicto</th></tr>
+      ${filas.map(a=>`<tr><td>${esc(a.folio)}</td><td>${esc(a.evaluador)}</td><td>${esc(a.tipo)}</td><td>${badge(a.estado)}</td><td>${a.conflicto?'Sí':'No'}</td></tr>`).join('')||'<tr><td colspan="5">Sin asignaciones.</td></tr>'}</table>`;
+  }};
+function asignar(){
+  const sol=$('a-sol')?$('a-sol').value:null, idU=Number($('a-ev')?$('a-ev').value:0);
+  const s=solPorId(sol);
+  if(!s)return avisoLocal('Selecciona una solicitud.');
+  if(!idU)return avisoLocal('Selecciona un evaluador.');
+  const tipo=s.estado==='EN_EVALUACION'?'EVALUACION_COMITE':'REVISION_DOCUMENTAL';
+  accion(()=>api('POST',`/api/staff/solicitudes/${sol}/asignaciones`,{tipo,id_usuario:idU}),'Evaluador asignado correctamente.');
+}
+
+/* ---------- UI-13: resoluciones y apoyos ---------- */
+const opcionesResultado=s=>s.estado==='EN_REVISION'?['NO_ELEGIBLE']:['BENEFICIADA','NO_BENEFICIADA','ELEGIBLE_SIN_APOYO'];
+SCREENS['ui-13']={t:'Emisión de resoluciones y registro de apoyos', load:cargarSols,
+  rules:['El sistema no decide ganadores: la resolución la emite una persona.','Solo BENEFICIADA genera un registro de apoyo.','Se requiere la opinión del comité (salvo no elegible).'],
+  help:'Captura la justificación. Si el resultado es BENEFICIADA, indica tipo de apoyo, monto y fecha límite de aceptación. Cuando el estudiante acepte, define los comprobantes requeridos.',
+  html(){
+    const todas=S.st.sols||[];
+    const pend=todas.filter(s=>!s.resol&&(s.estado==='EN_EVALUACION'||(s.estado==='EN_REVISION'&&!s.elig)));
+    const sel=solPorId(S.resolSol)||pend[0]||null;
+    const opc=sel?opcionesResultado(sel):[];
+    const emitidas=todas.filter(s=>s.resol);
+    const conApoyo=todas.filter(s=>s.apoyo);
+    const formulario=pend.length?`<div class="card"><div class="two">
+      <label>Solicitud<select id="e-sol" onchange="S.resolSol=this.value;render()">${pend.map(s=>`<option value="${s.id}" ${sel&&s.id===sel.id?'selected':''}>${esc(s.folio)} · ${esc(s.estudiante)} · ${esc(s.estado)}</option>`).join('')}</select></label>
+      <label>Resultado<select id="e-res" onchange="document.getElementById('e-apoyo').style.display=this.value==='BENEFICIADA'?'block':'none'">${opts(opc,opc[0])}</select></label></div>
+      <label>Justificación de la resolución<textarea id="e-just" rows="2"></textarea></label>
+      <div id="e-apoyo" style="display:${opc[0]==='BENEFICIADA'?'block':'none'}"><div class="two"><label>Tipo de apoyo<select id="e-tipo">${opts(TIPOS_APOYO,'Especie')}</select></label>
+      <label>Monto o equivalencia (MXN)<input id="e-monto" type="number" min="0" value="1200"></label></div>
+      <div class="two"><label>Fecha límite de aceptación<input id="e-lim" type="date"></label><label>Periodicidad<input id="e-per" value="Única"></label></div></div>
+      <button class="btn" onclick="emitir()">Emitir resolución</button></div>`
+      :'<div class="card"><p>No hay solicitudes listas para resolver. Una solicitud se resuelve cuando está en evaluación y tiene la opinión del comité.</p></div>';
+    return `${formulario}
+    <h3>Resoluciones emitidas</h3>
+    <table><tr><th>Folio</th><th>Estudiante</th><th>Resultado</th><th>Respuesta del estudiante</th></tr>
+    ${emitidas.map(s=>`<tr><td>${esc(s.folio)}</td><td>${esc(s.estudiante)}</td><td>${badge(s.resol.resultado)}</td><td>${s.resol.decision?badge(respuestaTxt(s.resol.decision)):'Pendiente'}</td></tr>`).join('')||'<tr><td colspan="4">Sin resoluciones.</td></tr>'}</table>
+    <h3>Comprobantes requeridos por apoyo</h3>
+    ${conApoyo.map(s=>{const a=s.apoyo;const acepta=s.resol&&s.resol.decision==='ACEPTA';return `<div class="card"><p><b>${esc(s.folio)}</b> · ${esc(a.tipo)} · ${money(a.monto)} · Respuesta: ${respuestaTxt(s.resol&&s.resol.decision)}</p>
+      <table><tr><th>Comprobante</th><th>Plazo (días desde la aceptación)</th></tr>${a.comprobantes.map(c=>`<tr><td>${esc(c.nombre)}</td><td>${c.plazo}</td></tr>`).join('')||'<tr><td colspan="2">Sin comprobantes definidos.</td></tr>'}</table>
+      ${acepta?`<div class="two"><label>Nombre del comprobante<input id="cp-n-${a.id}"></label><label>Plazo en días<input id="cp-d-${a.id}" type="number" min="1" value="30"></label></div>
+      <button class="btn sec" onclick="nuevoComp(${a.id})">Agregar comprobante</button>`:'<p class="small">Podrás definir comprobantes cuando el estudiante acepte el apoyo.</p>'}</div>`;}).join('')||'<p>No hay apoyos registrados.</p>'}`;
+  }};
+function emitir(){
+  const sol=$('e-sol')?$('e-sol').value:null;
+  if(!solPorId(sol))return avisoLocal('Selecciona una solicitud.');
+  const res=$('e-res').value, just=$('e-just').value.trim();
+  if(!just)return avisoLocal('Captura la justificación de la resolución.');
+  const body={resultado:res, justificacion:just};
+  if(res==='BENEFICIADA'){
+    const monto=Number($('e-monto').value);
+    if(!$('e-lim').value)return avisoLocal('Indica la fecha límite de aceptación.');
+    if(!(monto>=0))return avisoLocal('El monto no puede ser negativo.');
+    body.fecha_limite=$('e-lim').value;
+    body.apoyo={tipo:$('e-tipo').value, monto, periodicidad:$('e-per').value.trim()||'Única'};
+  }
+  accion(()=>api('POST',`/api/staff/solicitudes/${sol}/resolucion`,body), res==='BENEFICIADA'?'Resolución emitida: apoyo registrado.':'Resolución emitida y notificada al estudiante.');
+}
+function nuevoComp(idApoyo){
+  const nombre=$('cp-n-'+idApoyo).value.trim(), plazo=Number($('cp-d-'+idApoyo).value);
+  if(!nombre)return avisoLocal('Escribe el nombre del comprobante.');
+  if(!(plazo>=1))return avisoLocal('El plazo debe ser de al menos 1 día.');
+  accion(()=>api('POST',`/api/staff/apoyos/${idApoyo}/comprobantes`,{nombre,plazo}),'Comprobante requerido agregado.');
+}
+
+/* ---------- UI-14: bandeja de asignados ---------- */
+SCREENS['ui-14']={t:'Bandeja de expedientes asignados para revisión',
+  load:async()=>{ S.st.bandeja=(await api('GET','/api/staff/bandeja')).asignaciones; },
+  rules:['Solo ves expedientes asignados a ti.','No emites resoluciones finales.'],
+  help:'Abre un expediente para revisar sus documentos vigentes.',
+  html(){
+    const mine=(S.st.bandeja||[]).filter(a=>a.tipo==='REVISION_DOCUMENTAL');
+    if(!mine.length)return '<div class="card"><p>No tienes expedientes asignados.</p></div>';
+    return `<table><tr><th>Folio</th><th>Estudiante</th><th>Convocatoria</th><th>Tu asignación</th><th>Solicitud</th><th></th></tr>
+    ${mine.map(a=>`<tr><td>${esc(a.folio)}</td><td>${esc(a.estudiante)}</td><td>${esc(a.convocatoria)}</td><td>${badge(a.estado)}</td><td>${badge(a.estado_solicitud)}</td><td><button class="btn sec" onclick="abrirRev(${a.sol})">Revisar</button></td></tr>`).join('')}</table>`;
+  }};
+function abrirRev(id){S.revSol=id;go('ui-15');}
+
+/* ---------- UI-15: revisión documental ---------- */
+SCREENS['ui-15']={t:'Revisión documental y registro de incidencias',
+  load:async()=>{ S.st.rev=S.revSol?await api('GET',`/api/staff/solicitudes/${S.revSol}/documentos`):null; },
+  rules:['No puedes modificar ni borrar documentos del estudiante.','Solo actúas sobre expedientes asignados.','Concluir la revisión exige documentos obligatorios y sin incidencias abiertas.'],
+  help:'Revisa el archivo vigente y registra una incidencia si es ilegible, incompleto, no corresponde o está vencido.',
+  html(){
+    const r=S.st.rev;
+    if(!r)return '<div class="card"><p>Abre un expediente desde la bandeja de asignados.</p></div>';
+    const vig=r.documentos.filter(d=>d.vigente);
+    const incs=r.documentos.flatMap(d=>d.incidencias.map(i=>({...i,doc:d.tipo})));
+    const abierta=['ENVIADA','CON_INCIDENCIAS'].includes(r.estado);
+    const faltan=r.requeridos.filter(q=>q.obligatorio&&!q.vigente);
+    return `<div class="card"><p>Expediente <b>${esc(r.folio)}</b> · ${esc(r.estudiante)} · ${badge(r.estado)}</p>
+      <table><tr><th>Documento</th><th>Archivo</th><th>Versión</th><th>Fecha de carga</th><th>Incidencias</th></tr>
+      ${vig.map(d=>`<tr><td>${esc(d.tipo)}</td><td><a class="link" onclick="descargarDoc(${d.id})">${esc(d.archivo)}</a></td><td>${d.version}</td><td>${fmt(d.fecha)}</td><td>${d.incidencias.length}</td></tr>`).join('')||'<tr><td colspan="5">Sin documentos.</td></tr>'}</table>
+      ${faltan.length?`<div class="bar-msg">Faltan documentos obligatorios: ${faltan.map(q=>esc(q.tipo)).join(', ')}.</div>`:''}</div>
+      ${abierta?`<div class="card"><h3>Registrar incidencia</h3><div class="two">
+      <label>Documento<select id="i-doc">${vig.map(d=>`<option value="${d.id}">${esc(d.tipo)} (${esc(d.archivo)})</option>`).join('')}</select></label>
+      <label>Tipo de incidencia<select id="i-tipo">${opts(INCID,'ILEGIBLE')}</select></label></div>
+      <label>Descripción<textarea id="i-mot" rows="2"></textarea></label>
+      <div class="row"><button class="btn" ${vig.length?'':'disabled'} onclick="registrarInc()">Registrar incidencia</button>
+      <button class="btn sec" onclick="concluirRevision()">Concluir revisión documental</button></div></div>`
+      :'<div class="bar-msg">La revisión documental ya fue concluida.</div>'}
+      <h3>Incidencias del expediente</h3>
+      <table><tr><th>Documento</th><th>Tipo</th><th>Motivo</th><th>Fecha</th></tr>
+      ${incs.map(i=>`<tr><td>${esc(i.doc)}</td><td>${esc(i.tipo)}</td><td>${esc(i.motivo)}</td><td>${fmt(i.fecha)}</td></tr>`).join('')||'<tr><td colspan="4">Sin incidencias.</td></tr>'}</table>`;
+  }};
+function descargarDoc(id){
+  const d=((S.st.rev&&S.st.rev.documentos)||[]).find(x=>x.id===id);
+  descargar(`/api/staff/documentos/${id}/archivo`, d?d.archivo:'documento.pdf');
+}
+function registrarInc(){
+  const doc=Number($('i-doc').value), tipo=$('i-tipo').value, motivo=$('i-mot').value.trim();
+  if(!doc)return avisoLocal('No hay documento vigente para marcar.');
+  if(!motivo)return avisoLocal('Describe la incidencia.');
+  accion(()=>api('POST',`/api/staff/solicitudes/${S.revSol}/incidencias`,{id_documento:doc,tipo,motivo}),'Incidencia registrada en el documento.');
+}
+function concluirRevision(){
+  accion(()=>api('POST',`/api/staff/solicitudes/${S.revSol}/concluir-revision`),'Revisión documental concluida. La solicitud pasa a revisión.');
+}
+
+/* ---------- UI-16: evaluación individual y conflicto ---------- */
+SCREENS['ui-16']={t:'Evaluación individual y declaración de conflicto de interés',
+  load:async()=>{
+    S.st.comite=(await api('GET','/api/staff/sesion-comite')).solicitudes;
+    S.st.eval=S.evalSol?await api('GET',`/api/staff/solicitudes/${S.evalSol}/evaluacion`):null;
+  },
+  rules:['Puntaje entre la escala mínima y máxima del criterio.','Con conflicto declarado no puedes calificar.','Las valoraciones se bloquean al emitir la resolución.'],
+  help:'Asigna un puntaje y comentario por criterio. Si tienes un conflicto de interés, decláralo para abstenerte.',
+  html(){
+    const lista=S.st.comite||[];
+    if(!lista.length)return '<div class="card"><p>No tienes solicitudes asignadas para evaluación.</p></div>';
+    const tabla=`<table><tr><th>Folio</th><th>Estudiante</th><th>Estado</th><th>Criterios valorados</th><th>Conflicto</th><th></th></tr>
+      ${lista.map(a=>`<tr><td>${esc(a.folio)}</td><td>${esc(a.estudiante)}</td><td>${badge(a.estado)}</td><td>${a.valorados} de ${a.criterios}</td><td>${a.conflicto?'Sí':'No'}</td><td><button class="btn sec" onclick="abrirEval(${a.id})">Evaluar</button></td></tr>`).join('')}</table>`;
+    const e=S.st.eval;
+    if(!e||!S.evalSol)return tabla;
+    if(e.conflicto)return tabla+'<div class="bar-msg">Declaraste conflicto de interés en esta solicitud: no puedes calificarla.</div>';
+    if(e.estado!=='EN_EVALUACION')return tabla+'<div class="bar-msg">La solicitud ya no está en evaluación: las valoraciones están bloqueadas.</div>';
+    return tabla+`<div class="card"><h3>Evaluación de ${esc(e.folio)}</h3>
+      <table><tr><th>Criterio</th><th>Ponderación</th><th>Puntaje</th><th>Comentario</th></tr>
+      ${e.criterios.map(k=>`<tr><td>${esc(k.nombre)}</td><td>${k.p} %</td>
+        <td><input id="pt-${k.id}" type="number" step="0.1" min="${k.min}" max="${k.max}" value="${k.puntaje??''}" style="width:110px"> <span class="small">(${k.min}–${k.max})</span></td>
+        <td><input id="cm-${k.id}" value="${esc(k.comentarios)}"></td></tr>`).join('')}</table>
+      <div class="row"><button class="btn" onclick="guardarVal()">Guardar valoraciones</button></div>
+      <hr><label class="chk"><input type="checkbox" id="cf" style="width:auto"> Declaro conflicto de interés en esta solicitud</label>
+      <label>Motivo del conflicto<input id="cfm"></label>
+      <button class="btn sec" onclick="declararConf()">Declarar conflicto y abstenerme</button></div>`;
+  }};
+function abrirEval(id){ S.evalSol=id; recargar().then(render).catch(e=>err(e.message)); }
+function guardarVal(){
+  const e=S.st.eval; const valores=[];
+  for(const k of e.criterios){
+    const raw=$('pt-'+k.id).value;
+    if(raw==='')return avisoLocal(`Captura el puntaje de "${k.nombre}".`);
+    const p=Number(raw);
+    if(p<k.min||p>k.max)return avisoLocal(`El puntaje ingresado está fuera del rango permitido (${k.min}–${k.max}) en "${k.nombre}".`);
+    valores.push({id_criterio:k.id, puntaje:p, comentarios:$('cm-'+k.id).value.trim()});
+  }
+  accion(()=>api('POST',`/api/staff/solicitudes/${S.evalSol}/valoraciones`,{valores}),'Valoración individual guardada.');
+}
+function declararConf(){
+  const motivo=$('cfm').value.trim();
+  if(!$('cf').checked)return avisoLocal('Marca la casilla de conflicto para declararlo.');
+  if(!motivo)return avisoLocal('Indica el motivo del conflicto.');
+  accion(()=>api('POST',`/api/staff/solicitudes/${S.evalSol}/conflicto`,{motivo}),'Conflicto de interés declarado. La solicitud será reasignada.');
+}
+
+/* ---------- UI-17: sesión de comité y opinión colegiada ---------- */
+SCREENS['ui-17']={t:'Sesión de comité y opinión colegiada',
+  load:async()=>{
+    S.st.comite=(await api('GET','/api/staff/sesion-comite')).solicitudes;
+    const ids=S.st.comite.map(x=>x.id);
+    if(!ids.includes(Number(S.comiteSol))) S.comiteSol=ids[0]||null;
+    S.st.cons=S.comiteSol?await api('GET',`/api/staff/solicitudes/${S.comiteSol}/consolidado`):null;
+  },
+  rules:['Las valoraciones con conflicto de interés se excluyen.','La opinión es insumo humano: no resuelve de forma automática.'],
+  help:'Revisa el consolidado de puntajes y registra la opinión colegiada de la solicitud.',
+  html(){
+    const lista=S.st.comite||[], c=S.st.cons;
+    if(!lista.length||!c)return '<div class="card"><p>No hay solicitudes en sesión de comité.</p></div>';
+    const yo=lista.find(x=>x.id===Number(S.comiteSol));
+    let aviso='';
+    if(c.estado!=='EN_EVALUACION') aviso='La solicitud ya cuenta con resolución: la opinión no puede modificarse.';
+    else if(yo&&yo.conflicto) aviso='Declaraste conflicto de interés en esta solicitud: no puedes emitir opinión.';
+    else if(yo&&yo.decision) aviso='Ya registraste tu opinión para esta solicitud.';
+    const formOpinion=aviso?`<div class="bar-msg">${esc(aviso)}</div>`:`<div class="card"><h3>Registrar mi opinión</h3>
+      <label>Decisión<select id="o-dec">${opts(['ACEPTA','NO_ACEPTA'],'ACEPTA')}</select></label>
+      <label>Opinión con argumentos<textarea id="o-txt" rows="3"></textarea></label>
+      <button class="btn" onclick="registrarOpinion()">Registrar opinión</button></div>`;
+    return `<div class="card"><div class="two"><label>Solicitud<select onchange="S.comiteSol=Number(this.value);recargar().then(render).catch(e=>err(e.message))">${lista.map(x=>`<option value="${x.id}" ${x.id===Number(S.comiteSol)?'selected':''}>${esc(x.folio)} · ${esc(x.estudiante)}</option>`).join('')}</select></label>
+      <div><b>Puntaje ponderado:</b> ${c.total===null?'Pendiente de valoraciones':c.total.toFixed(1)+' / 100'}</div></div></div>
+      <table><tr><th>Criterio</th><th>Ponderación</th><th>Promedio</th><th>Puntajes individuales</th></tr>
+      ${c.criterios.map(k=>`<tr><td>${esc(k.nombre)}</td><td>${k.p} %</td><td>${k.promedio===null?'—':k.promedio.toFixed(2)}</td><td>${k.puntajes.map(p=>`${esc(p.integrante)}: ${p.puntaje}`).join(' · ')||'—'}</td></tr>`).join('')}</table>
+      <h3>Opiniones registradas</h3>
+      <table><tr><th>Integrante</th><th>Decisión</th><th>Opinión</th></tr>${c.opiniones.map(o=>`<tr><td>${esc(o.integrante)}</td><td>${badge(o.decision)}</td><td>${esc(o.texto)}</td></tr>`).join('')||'<tr><td colspan="3">Sin opiniones.</td></tr>'}</table>
+      ${formOpinion}`;
+  }};
+function registrarOpinion(){
+  const decision=$('o-dec').value, opinion=$('o-txt').value.trim();
+  if(!opinion)return avisoLocal('Escribe la opinión con argumentos.');
+  accion(()=>api('POST',`/api/staff/solicitudes/${S.comiteSol}/opinion`,{decision,opinion}),'Opinión colegiada del comité registrada.');
+}
+
+/* ---------- UI-18: seguimiento de apoyos ---------- */
+SCREENS['ui-18']={t:'Panel de seguimiento de apoyos por programa',
+  load:async()=>{ S.st.apoyos=(await api('GET','/api/staff/apoyos')).apoyos; },
+  rules:['Los montos solo reflejan apoyos otorgados.'],
+  help:'Consulta los apoyos otorgados, su respuesta y el avance de comprobantes.',
+  html(){
+    const a=S.st.apoyos||[];
+    if(!a.length)return '<div class="card"><p>No hay apoyos registrados.</p></div>';
+    const total=a.reduce((t,x)=>t+x.monto,0);
+    return `<div class="kpis"><div class="kpi"><b>${a.length}</b>Apoyos otorgados</div><div class="kpi"><b>${money(total)}</b>Monto otorgado</div></div>
+    <table style="margin-top:12px"><tr><th>Folio</th><th>Beneficiario</th><th>Programa</th><th>Tipo</th><th>Monto</th><th>Respuesta</th><th>Comprobantes validados</th></tr>
+    ${a.map(x=>`<tr><td>${esc(x.folio)}</td><td>${esc(x.estudiante)}</td><td>${esc(x.programa)}</td><td>${esc(x.tipo)}</td><td>${money(x.monto)}</td><td>${respuestaTxt(x.decision)}</td><td>${x.validados} de ${x.comprobantes}</td></tr>`).join('')}</table>`;
+  }};
+
+/* ---------- UI-19: validación de comprobantes e incumplimientos ---------- */
+SCREENS['ui-19']={t:'Validación de comprobantes y registro de incumplimientos',
+  load:async()=>{ S.st.comps=(await api('GET','/api/staff/comprobantes')).comprobantes; },
+  rules:['Un incumplimiento se registra sin sanción automática.','Solo se registra si no hubo entrega y venció el plazo.'],
+  help:'Valida las entregas en revisión. Si un comprobante venció sin entrega, registra el incumplimiento.',
+  html(){
+    const c=S.st.comps||[];
+    const pend=c.filter(x=>x.entrega&&x.entrega.estado==='ENTREGADO_EN_REVISION');
+    const venc=c.filter(x=>!x.entrega&&x.vencido&&!x.incumplimiento);
+    const inc=c.filter(x=>x.incumplimiento);
+    return `<h3>Entregas en revisión</h3>
+    <table><tr><th>Comprobante</th><th>Folio</th><th>Archivo</th><th>Fecha</th><th></th></tr>
+    ${pend.map(x=>`<tr><td>${esc(x.nombre)}</td><td>${esc(x.folio)}</td><td><a class="link" onclick="descargarEntrega(${x.entrega.id})">${esc(x.entrega.archivo)}</a></td><td>${fmt(x.entrega.fecha)}</td>
+      <td><button class="btn" onclick="valEntrega(${x.entrega.id},'VALIDADO')">Validar</button> <button class="btn sec" onclick="valEntrega(${x.entrega.id},'NO_VALIDADO')">No validar</button></td></tr>`).join('')||'<tr><td colspan="5">No hay entregas pendientes.</td></tr>'}</table>
+    <h3>Comprobantes vencidos sin entrega</h3>
+    <table><tr><th>Comprobante</th><th>Folio</th><th>Fecha límite</th><th>Motivo</th><th></th></tr>
+    ${venc.map(x=>`<tr><td>${esc(x.nombre)}</td><td>${esc(x.folio)}</td><td>${fmt(x.limite)}</td><td><input id="im-${x.id}" value="Plazo vencido sin entrega"></td><td><button class="btn sec" onclick="registrarIncump(${x.id})">Registrar incumplimiento</button></td></tr>`).join('')||'<tr><td colspan="5">Ninguno.</td></tr>'}</table>
+    <h3>Incumplimientos registrados</h3>
+    <table><tr><th>Comprobante</th><th>Folio</th><th>Motivo</th><th>Fecha</th></tr>
+    ${inc.map(x=>`<tr><td>${esc(x.nombre)}</td><td>${esc(x.folio)}</td><td>${esc(x.motivoIncumplimiento)}</td><td>${fmt(x.fechaIncumplimiento)}</td></tr>`).join('')||'<tr><td colspan="4">Ninguno.</td></tr>'}</table>`;
+  }};
+function descargarEntrega(id){
+  const x=(S.st.comps||[]).find(c=>c.entrega&&c.entrega.id===id);
+  descargar(`/api/staff/entregas/${id}/archivo`, x?x.entrega.archivo:'comprobante.pdf');
+}
+function valEntrega(id,resultado){
+  accion(()=>api('POST',`/api/staff/entregas/${id}/validar`,{resultado}), resultado==='VALIDADO'?'Comprobante validado.':'Comprobante marcado como no validado.');
+}
+function registrarIncump(id){
+  const motivo=$('im-'+id).value.trim();
+  if(!motivo)return avisoLocal('Describe el motivo del incumplimiento.');
+  accion(()=>api('POST',`/api/staff/comprobantes/${id}/incumplimiento`,{motivo}),'Incumplimiento registrado. El sistema no aplica sanciones automáticas.');
+}
+
+/* ---------- UI-20: indicadores ---------- */
+SCREENS['ui-20']={t:'Tablero de indicadores e informes institucionales',
+  load:async()=>{ S.st.ind=await api('GET','/api/staff/indicadores'); },
+  rules:['Indicadores calculados con datos del sistema.'],
+  help:'Consulta el avance de solicitudes y el monto comprometido en apoyos.',
+  html(){
+    const d=S.st.ind; if(!d)return '';
+    const ESTADOS=['ENVIADA','CON_INCIDENCIAS','EN_REVISION','EN_EVALUACION','BENEFICIADA','NO_BENEFICIADA','NO_ELEGIBLE','ELEGIBLE_SIN_APOYO'];
+    const cnt=st=>(d.solicitudesPorEstado.find(x=>x.estado===st)||{n:0}).n;
+    const ent=est=>(d.entregas.find(x=>x.estado===est)||{n:0}).n;
+    const total=d.solicitudesPorEstado.reduce((t,x)=>t+x.n,0);
+    const max=Math.max(1,...ESTADOS.map(cnt));
+    return `<div class="kpis"><div class="kpi"><b>${total}</b>Solicitudes enviadas</div><div class="kpi"><b>${cnt('EN_EVALUACION')}</b>En evaluación</div><div class="kpi"><b>${d.apoyos}</b>Apoyos otorgados</div><div class="kpi"><b>${money(d.montoApoyos)}</b>Monto comprometido</div></div>
+    <div class="card" style="margin-top:12px"><h3>Solicitudes por estado</h3>${ESTADOS.map(e=>`<div class="small">${e} · ${cnt(e)}</div><div class="barra"><i style="width:${cnt(e)/max*100}%"></i></div>`).join('')}</div>
+    <h3>Comprobantes e incumplimientos</h3>
+    <table><tr><th>Entregados en revisión</th><th>Validados</th><th>No validados</th><th>Incumplimientos</th><th>Convocatorias publicadas</th></tr>
+    <tr><td>${ent('ENTREGADO_EN_REVISION')}</td><td>${ent('VALIDADO')}</td><td>${ent('NO_VALIDADO')}</td><td>${d.incumplimientos}</td><td>${d.convocatoriasPublicadas}</td></tr></table>`;
+  }};
+
+/* ---------- UI-21: auditoría ---------- */
+SCREENS['ui-21']={t:'Consulta de historial y trazabilidad de auditoría',
+  load:async()=>{ const f=S.auditF&&S.auditF!=='Todas'?S.auditF:''; S.st.aud=(await api('GET',`/api/staff/auditoria?entidad=${encodeURIComponent(f)}`)).registros; },
+  rules:['Los registros de auditoría no pueden modificarse ni eliminarse.'],
+  help:'Filtra por entidad afectada para ver quién cambió qué y cuándo.',
+  html(){
+    const f=S.auditF||'Todas';
+    const ents=['Todas','SOLICITUD','DOCUMENTO','INCIDENCIA','ASIGNACION','VALORACION','OPINION_COMITE','RESOLUCION','APOYO','CONVOCATORIA','ENTREGA_COMPROBANTE','INCUMPLIMIENTO','USUARIO'];
+    const rows=S.st.aud||[];
+    return `<div class="card"><label>Entidad afectada<select onchange="S.auditF=this.value;recargar().then(render).catch(e=>err(e.message))">${opts(ents,f)}</select></label></div>
+    <table><tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>Registro</th><th>Valor previo</th><th>Valor nuevo</th></tr>
+    ${rows.map(r=>`<tr><td>${esc(r.fecha)}</td><td>${esc(r.usuario)}</td><td>${esc(r.accion)}</td><td>${esc(r.entidad)}</td><td>${esc(r.registro)}</td><td>${esc(r.previo)}</td><td>${esc(r.nuevo)}</td></tr>`).join('')||'<tr><td colspan="7">Sin registros.</td></tr>'}</table>`;
+  }};
+
+/* ---------- UI-22: cuentas, roles y programas ---------- */
+SCREENS['ui-22']={t:'Gestión de cuentas de usuario, roles y programas',
+  load:async()=>{ S.st.usuarios=(await api('GET','/api/staff/usuarios')).usuarios; S.st.params=await api('GET','/api/staff/parametros'); },
+  rules:['Las cuentas se desactivan; no se eliminan.','Cada usuario puede tener uno o más roles.','Los programas solo se asignan a responsables de programa.'],
+  help:'Crea cuentas institucionales, asigna roles y programas, restablece contraseñas y activa o desactiva accesos.',
+  html(){
+    const us=S.st.usuarios||[], progs=(S.st.params&&S.st.params.programas)||[];
+    const personal=us.filter(u=>!u.roles.includes('ESTUDIANTE'));
+    const sel=personal.find(u=>u.id===Number(S.cuentaSel))||personal[0]||null;
+    const nombrePrograma=id=>((progs.find(x=>x.id===id))||{}).nombre||String(id);
+    return `<table><tr><th>Nombre</th><th>Correo</th><th>Roles</th><th>Programas a cargo</th><th>Estado</th><th></th></tr>
+    ${personal.map(u=>`<tr><td>${esc(u.nombre)}</td><td>${esc(u.correo)}</td><td>${u.roles.map(r=>esc(ROLE_LABEL[r]||r)).join(', ')||'—'}</td>
+      <td>${u.roles.includes('RESPONSABLE_PROGRAMA')?(u.programas.map(p=>esc(nombrePrograma(p))).join(', ')||'Ninguno'):'—'}</td><td>${badge(u.activo?'ACTIVO':'INACTIVO')}</td>
+      <td><button class="btn sec" onclick="toggleUser(${u.id},${!u.activo})" ${u.id===S.user.id?'disabled':''}>${u.activo?'Desactivar':'Activar'}</button></td></tr>`).join('')}</table>
+    ${sel?`<div class="card"><h3>Roles, programas y contraseña</h3>
+      <label>Cuenta<select onchange="S.cuentaSel=Number(this.value);render()">${personal.map(u=>`<option value="${u.id}" ${u.id===sel.id?'selected':''}>${esc(u.nombre)} (${esc(u.correo)})</option>`).join('')}</select></label>
+      <p class="small">Roles:</p><div class="row">${ROLES_PERSONAL.map(r=>`<label class="chk"><input type="checkbox" id="rol-${r}" ${sel.roles.includes(r)?'checked':''} style="width:auto"> ${esc(ROLE_LABEL[r])}</label>`).join('')}</div>
+      <button class="btn sec" onclick="guardarRoles(${sel.id})">Guardar roles</button>
+      ${sel.roles.includes('RESPONSABLE_PROGRAMA')?`<p class="small">Programas a cargo:</p><div class="row">${progs.map(p=>`<label class="chk"><input type="checkbox" id="prg-${p.id}" ${sel.programas.includes(p.id)?'checked':''} style="width:auto"> ${esc(p.nombre)}</label>`).join('')}</div>
+      <button class="btn sec" onclick="guardarProgramas(${sel.id})">Guardar programas</button>`:''}
+      <h3>Restablecer contraseña</h3>
+      <label>Nueva contraseña (mínimo 10 caracteres)<input id="rp-pass" type="password"></label>
+      <button class="btn sec" onclick="restablecerPass(${sel.id})">Restablecer contraseña de esta cuenta</button></div>`:''}
+    <div class="card"><h3>Nueva cuenta del personal</h3>
+      <div class="two"><label>Nombre<input id="u-nom"></label><label>Correo institucional<input id="u-mail" placeholder="usuario@institucion.edu.mx"></label></div>
+      <label>Contraseña inicial (mínimo 10 caracteres)<input id="u-pass" type="password"></label>
+      <p class="small">Roles:</p><div class="row">${ROLES_PERSONAL.map(r=>`<label class="chk"><input type="checkbox" name="u-rol" value="${r}" style="width:auto"> ${esc(ROLE_LABEL[r])}</label>`).join('')}</div>
+      <button class="btn" onclick="crearUser()">Crear cuenta</button></div>`;
+  }};
+function toggleUser(id,activo){
+  accion(()=>api('POST',`/api/staff/usuarios/${id}/activo`,{activo}), activo?'Cuenta activada.':'Cuenta desactivada.');
+}
+function crearUser(){
+  const nombre=$('u-nom').value.trim(), correo=$('u-mail').value.trim().toLowerCase(), password=$('u-pass').value;
+  const roles=[...document.querySelectorAll('input[name="u-rol"]:checked')].map(x=>x.value);
+  if(!nombre)return avisoLocal('Escribe el nombre completo.');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo))return avisoLocal('Escribe un correo institucional válido.');
+  if(password.length<10)return avisoLocal('La contraseña inicial debe tener al menos 10 caracteres.');
+  if(!roles.length)return avisoLocal('Elige al menos un rol.');
+  accion(()=>api('POST','/api/staff/usuarios',{nombre,correo,password,roles}),'Cuenta creada correctamente.');
+}
+function guardarRoles(id){
+  const roles=ROLES_PERSONAL.filter(r=>$('rol-'+r).checked);
+  if(!roles.length)return avisoLocal('Elige al menos un rol.');
+  accion(()=>api('POST',`/api/staff/usuarios/${id}/roles`,{roles}),'Roles actualizados.');
+}
+function guardarProgramas(id){
+  const programas=(S.st.params.programas||[]).filter(p=>$('prg-'+p.id).checked).map(p=>p.id);
+  accion(()=>api('POST',`/api/staff/usuarios/${id}/programas`,{programas}),'Programas a cargo actualizados.');
+}
+function restablecerPass(id){
+  const password=$('rp-pass').value;
+  if(password.length<10)return avisoLocal('La contraseña debe tener al menos 10 caracteres.');
+  accion(()=>api('POST',`/api/staff/usuarios/${id}/password`,{password}),'Contraseña restablecida. Compártela con la persona por un medio seguro.');
+}
+
+/* ---------- UI-23: parámetros generales (solo lectura: se definen en el servidor) ---------- */
+SCREENS['ui-23']={t:'Configuración de parámetros generales del sistema',
+  load:async()=>{ S.st.params=await api('GET','/api/staff/parametros'); },
+  rules:['Los valores provienen de la configuración del servidor.','Cambiarlos requiere reiniciar el servicio.'],
+  help:'Consulta el tiempo de sesión, el tamaño máximo de archivo, los formatos y los programas registrados.',
+  html(){
+    const p=S.st.params; if(!p)return '';
+    return `<div class="card"><table>
+      <tr><th>Parámetro</th><th>Valor vigente</th></tr>
+      <tr><td>Duración de sesión (minutos)</td><td>${p.sesionMinutos}</td></tr>
+      <tr><td>Tamaño máximo de archivo (MB)</td><td>${p.maxMb}</td></tr>
+      <tr><td>Formatos permitidos</td><td>PDF</td></tr>
+      <tr><td>Intentos fallidos antes de bloqueo</td><td>No configurado en esta versión</td></tr></table>
+      <p class="small">Para cambiar estos valores, ajusta las variables SESION_MINUTOS y MAX_MB del servidor y reinícialo.</p></div>
+      <h3>Programas registrados</h3>
+      <table><tr><th>Programa</th></tr>${p.programas.map(x=>`<tr><td>${esc(x.nombre)}</td></tr>`).join('')}</table>`;
+  }};
+
+/* ============ NAVEGACIÓN Y SHELL ============ */
+function go(id){S.route=id;S.msg=null;S.chat=false;S.staffErr='';window.scrollTo(0,0);
+  if(S.role!=='ESTUDIANTE'&&SCREENS[id]&&SCREENS[id].load){cargarRuta(id).catch(e=>{S.staffErr=e.message;}).then(render);return;}
+  render();}
+function chatToggle(){S.chat=!S.chat;render();}
+function facil(k){
+  if(k==='contraste'){document.body.classList.toggle('contrast');return info('Modo de contraste '+(document.body.classList.contains('contrast')?'activado':'desactivado')+'.');}
+  if(k==='audio'){
+    const txt=(S.msg?S.msg.t:'')+' '+(SCREENS[S.route]?SCREENS[S.route].t:'');
+    if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(txt);u.lang='es-MX';speechSynthesis.cancel();speechSynthesis.speak(u);}
+    return info('Lectura en voz alta de la pantalla actual.');
+  }
+  if(k==='teclado')return info('Navegación con teclado: usa Tab para moverte entre campos y botones.');
+  if(k==='calendario')return info('Los campos de fecha usan el selector de calendario del navegador.');
+  if(k==='idioma')return info('Traducción a inglés: pendiente de implementar en esta versión.');
+}
+function logout(){localStorage.removeItem('sigae_token');localStorage.removeItem('sigae_rol');S.user=null;S.role=null;S.pickRoles=null;S.msg=null;S.auth='login';S.loginErr='';S.okLogin='';S.sols=[];S.convs=[];S.st={};render();}
+
+// Muestra la pantalla; si falla al dibujar, avisa en vez de dejar la página en blanco.
+function pantalla(scr){
+  try{ return scr.html(); }catch(e){ return '<div class="card"><p>No se pudo mostrar esta pantalla. Vuelve a cargarla.</p></div>'; }
+}
+function render(){
+  if(!S.user||S.pickRoles){renderAuth();return;}
+  const scr=SCREENS[S.route];
+  const m=S.msg;
+  const pref={ok:'✓ Listo: ',err:'✕ Error: ',info:'i Aviso: '};
+  $('app').innerHTML=`
+  <header class="top">
+    <div class="logo-box"><img src="assets/logo-sigae.png" alt="Logo SIGAE"></div>
+    <div class="app-name">SIGAE<small>Sistema Integral de Gestión de Apoyos Estudiantiles</small></div>
+    <div class="who"><b>${esc(S.user.nombre)}</b><small>${esc(ROLE_LABEL[S.role])}</small></div>
+    <button class="btn-out" onclick="logout()">Cerrar sesión</button>
+  </header>
+  <div class="shell">
+    <nav class="menu"><div class="area-tag">a · Menú</div>
+      ${MENUS[S.role].map(([id,l])=>`<a class="${id===S.route?'on':''}" onclick="go('${id}')">${esc(l)}</a>`).join('')}
+    </nav>
+    <section class="main">
+      <div class="crumb">Inicio / ${esc(ROLE_LABEL[S.role])} / ${S.route.toUpperCase()}</div>
+      <h1>${esc(scr.t)}</h1>
+      ${S.role!=='ESTUDIANTE'&&S.staffErr?`<div class="err-line">✕ Error: ${esc(S.staffErr)}</div>`:''}
+      ${S.role==='ESTUDIANTE'||STAFF_LIVE[S.route]?pantalla(scr):'<div class="card"><p>Esta pantalla todavía no está conectada a la base de datos.</p></div>'}
+    </section>
+    <aside class="rules"><div class="area-tag">b · Reglas de la pantalla</div><ul>${scr.rules.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></aside>
+    <aside class="facil"><div class="area-tag">c · Facilidades</div>
+      <button class="chip" onclick="facil('teclado')">Teclado</button>
+      <button class="chip" onclick="facil('calendario')">Calendario</button>
+      <button class="chip" onclick="facil('audio')">Audio</button>
+      <button class="chip" onclick="facil('contraste')">Contraste</button>
+      <button class="chip" onclick="facil('idioma')">ES/EN</button>
+    </aside>
+    <aside class="help"><div class="area-tag">d · Ayuda</div><p>${esc(scr.help)}</p>
+      <button class="chip" onclick="chatToggle()">Chatbot</button>
+      ${S.chat?`<div class="chat"><b>Asistente SIGAE</b><p>${esc(scr.help)}</p><p class="small">Demostración: respuestas predefinidas por pantalla.</p></div>`:''}
+    </aside>
+    <footer class="msgs ${m?m.k:'info'}"><span>Mensajes: ${m?pref[m.k]+esc(m.t):'Sin mensajes por mostrar.'}</span><span>${m&&m.k==='ok'?'Datos registrados con éxito':''}</span></footer>
+  </div>`;
+}
+
+/* ============ ACCESO: UI-01 Inicio de sesión y UI-02 Recuperación ============ */
+function renderAuth(){
+  let card='';
+  if(S.pickRoles){
+    card=`<h2>Elige tu rol</h2>
+      <p class="small">Tu cuenta tiene varios roles. Elige con cuál quieres entrar.</p>
+      <label>Rol activo<select id="l-rol">${S.pickRoles.map(r=>`<option value="${r}">${esc(ROLE_LABEL[r]||r)}</option>`).join('')}</select></label>
+      <button class="btn wide" onclick="entrarConRol($('l-rol').value)">Entrar</button>
+      <a class="link" onclick="logout()">Usar otra cuenta</a>`;
+  } else if(S.auth==='recover'){
+    card=`<h2>Recuperar contraseña</h2>
+      <p class="small">Escribe tu correo institucional. Si la cuenta existe, te enviaremos un enlace para registrar una nueva contraseña.</p>
+      <label>Correo institucional<input id="r-mail" value="${esc(S.recMail)}" placeholder="usuario@institucion.edu.mx"></label>
+      <button class="btn sec wide" onclick="enviarEnlace()">Enviar enlace</button>
+      ${S.recSent?`<div class="ok-line">✓ ${esc(S.recMsg)}</div>`:''}
+      <div class="err-line" id="r-err">${S.recErr?'✕ Error: '+esc(S.recErr):''}</div>
+      <a class="link" onclick="S.auth='login';S.recSent=false;S.recErr='';render()">Volver al inicio de sesión</a>`;
+  } else if(S.auth==='reset'){
+    card=`<h2>Nueva contraseña</h2>
+      <p class="small">Registra una nueva contraseña. El enlace vence en 30 minutos y solo puede usarse una vez.</p>
+      <label>Nueva contraseña (mínimo 10 caracteres)<input id="r-p1" type="password"></label>
+      <label>Confirmar contraseña<input id="r-p2" type="password"></label>
+      <button class="btn wide" onclick="actualizarPass()">Actualizar contraseña</button>
+      <div class="err-line" id="r-err">${S.recErr?'✕ Error: '+esc(S.recErr):''}</div>
+      <a class="link" onclick="S.auth='login';S.recErr='';S.recToken=null;history.replaceState(null,'',location.pathname);render()">Volver al inicio de sesión</a>`;
+  } else {
+    card=`<h2>Inicio de sesión</h2>
+      <label>Correo institucional<input id="l-mail" value="${esc(S.lastMail)}" placeholder="usuario@institucion.edu.mx"></label>
+      <label>Contraseña<input id="l-pass" type="password"></label>
+      ${S.okLogin?`<div class="ok-line">✓ ${esc(S.okLogin)}</div>`:''}
+      <button class="btn wide" onclick="login()">Ingresar</button>
+      ${S.loginErr?`<div class="err-line">✕ Error: ${esc(S.loginErr)}</div>`:''}
+      <a class="link" onclick="S.auth='recover';S.recSent=false;S.recErr='';render()">¿Olvidaste tu contraseña?</a>`;
+  }
+  $('app').innerHTML=`<div class="auth">
+    <div class="auth-left"><img src="assets/logo-sigae.png" alt="Logo SIGAE"></div>
+    <div class="auth-right"><div class="card auth-card">${card}</div></div></div>`;
+}
+/* ============ API ============ */
+async function api(method,url,body){
+  const headers={};
+  const t=localStorage.getItem('sigae_token');
+  if(t) headers.Authorization='Bearer '+t;
+  const opts={method,headers};
+  if(body instanceof FormData) opts.body=body;
+  else if(body!==undefined){headers['Content-Type']='application/json';opts.body=JSON.stringify(body);}
+  let r;
+  try{ r=await fetch(url,opts); }
+  catch(_){ throw new Error('No hay conexión con el servidor. Intenta de nuevo.'); }
+  let data={}; try{data=await r.json();}catch(_){}
+  if(r.status===401&&url!=='/api/login'){ localStorage.removeItem('sigae_token'); S.user=null; S.role=null; S.auth='login'; }
+  if(!r.ok) throw new Error(data.error||'Ocurrió un error. Intenta de nuevo.');
+  return data;
+}
+async function cargarEstado(){
+  const d=await api('GET','/api/estudiante/estado');
+  if(d.est) S.est=d.est;
+  S.convs=d.convs; S.sols=d.sols; S.docs=d.docs; S.incid=d.incid; S.apoyos=d.apoyos;
+  S.comps=d.comps||[]; S.entregas=d.entregas||[];
+  if(!S.sols.find(s=>s.id===S.curSol)) S.curSol=S.sols[0]?S.sols[0].id:null;
+}
+async function login(){
+  const mail=$('l-mail').value.trim().toLowerCase(), pass=$('l-pass').value;
+  S.lastMail=mail; S.okLogin='';
+  try{
+    const d=await api('POST','/api/login',{correo:mail,password:pass});
+    if(!d.user.roles.length){S.loginErr='Tu cuenta no tiene roles asignados. Contacta al administrador.';return renderAuth();}
+    localStorage.setItem('sigae_token',d.token);
+    S.params.mb=d.maxMb;
+    S.user={id:d.user.id,nombre:d.user.nombre,correo:d.user.correo,roles:d.user.roles};
+    S.loginErr=''; S.fails=0; S.msg=null; S.chat=false;
+    if(d.user.roles.length>1){S.pickRoles=d.user.roles;return renderAuth();}
+    await entrarConRol(d.user.roles[0]);
+  }catch(e){ S.loginErr=e.message; renderAuth(); }
+}
+// Entra con un rol de la cuenta: fija el menú y carga datos solo para el estudiante.
+async function entrarConRol(rol){
+  S.role=rol; S.pickRoles=null; S.route=MENUS[rol][0][0]; S.msg=null; S.chat=false; S.staffErr='';
+  localStorage.setItem('sigae_rol',rol);
+  if(rol==='ESTUDIANTE') await cargarEstado();
+  else { try{ await cargarRuta(S.route); }catch(e){ S.staffErr=e.message; } }
+  render();
+}
+async function iniciar(){
+  // Enlace de recuperación: #recuperar=TOKEN (UI-02)
+  const enlace=location.hash.match(/^#recuperar=(.+)$/);
+  if(enlace){ S.auth='reset'; S.recToken=enlace[1]; return render(); }
+  if(!localStorage.getItem('sigae_token')) return render();
+  try{
+    const d=await api('GET','/api/me');
+    S.params.mb=d.maxMb;
+    S.user={id:d.user.id,nombre:d.user.nombre,correo:d.user.correo,roles:d.user.roles};
+    const guardado=localStorage.getItem('sigae_rol');
+    if(d.user.roles.length>1 && !d.user.roles.includes(guardado)){ S.pickRoles=d.user.roles; return render(); }
+    await entrarConRol(d.user.roles.includes(guardado)?guardado:d.user.roles[0]);
+    return;
+  }catch(e){ localStorage.removeItem('sigae_token'); S.user=null; }
+  render();
+}
+
+async function enviarEnlace(){
+  const mail=$('r-mail').value.trim().toLowerCase();
+  S.recMail=mail; S.recErr='';
+  try{ const d=await api('POST','/api/recuperacion/solicitar',{correo:mail}); S.recSent=true; S.recMsg=d.mensaje; }
+  catch(e){ S.recSent=false; S.recErr=e.message; }
+  render();
+}
+// Muestra un error de la pantalla de recuperación sin redibujarla (conserva lo escrito).
+function avisoAuth(t){ S.recErr=t; const e=$('r-err'); if(e) e.textContent='✕ Error: '+t; else render(); }
+async function actualizarPass(){
+  const p1=$('r-p1').value, p2=$('r-p2').value;
+  if(p1.length<10) return avisoAuth('La contraseña debe tener al menos 10 caracteres.');
+  if(p1!==p2) return avisoAuth('Las contraseñas no coinciden.');
+  try{
+    await api('POST','/api/recuperacion/restablecer',{token:S.recToken,password:p1});
+    S.recToken=null; S.recSent=false; S.recErr=''; S.auth='login';
+    S.okLogin='Contraseña actualizada correctamente. Ya puedes iniciar sesión.';
+    history.replaceState(null,'',location.pathname);
+  }catch(e){ S.recErr=e.message; }
+  render();
+}
+
+iniciar();
+</script>
+</body>
+</html>

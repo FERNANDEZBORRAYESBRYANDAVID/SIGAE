@@ -1,0 +1,23 @@
+{
+  "name": "sigae-api",
+  "version": "1.0.0",
+  "description": "API del flujo del estudiante de SIGAE, conectada a MySQL (schema_sigae.sql)",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node scripts/seed-demo.js",
+    "crear-usuario": "node scripts/crear-usuario.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.22.3",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^1.4.4",
+    "mysql2": "^3.26.1",
+    "nodemailer": "^6.10.1"
+  }
+}
